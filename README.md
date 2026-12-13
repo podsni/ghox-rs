@@ -10,7 +10,40 @@ byte for byte the same (see [Testing](#testing)).
 
 ## Install
 
+### Download a release
+
+Prebuilt binaries are on the [Releases](https://github.com/podsni/ghox-rs/releases)
+page:
+
+| Platform | Archive |
+| --- | --- |
+| Linux x86_64 | `ghox-linux-amd64.tar.gz` |
+| Windows x86_64 | `ghox-windows-amd64.zip` |
+| macOS Apple Silicon | `ghox-darwin-arm64.tar.gz` |
+| macOS Intel | `ghox-darwin-amd64.tar.gz` |
+
+Each archive also has a `.sha256` file, and `checksums.txt` lists all of them.
+Check a download with `sha256sum -c ghox-linux-amd64.tar.gz.sha256` (Linux) or
+`shasum -a 256 -c ...` (macOS).
+
 ```bash
+# Linux / macOS: unpack and put ghox on your PATH
+tar -xzf ghox-linux-amd64.tar.gz
+install -m 755 ghox-linux-amd64/ghox ~/.local/bin/ghox
+```
+
+```powershell
+# Windows: unpack, then add the folder to your user PATH
+Expand-Archive ghox-windows-amd64.zip -DestinationPath $env:LOCALAPPDATA\ghox
+```
+
+On macOS, if Gatekeeper refuses to run the unsigned binary, allow it with
+`xattr -d com.apple.quarantine ghox-darwin-arm64/ghox`.
+
+### Build from source
+
+```bash
+git clone https://github.com/podsni/ghox-rs
 cargo install --path .          # builds the `ghox` binary into ~/.cargo/bin
 # or
 cargo build --release && cp target/release/ghox ~/.local/bin/

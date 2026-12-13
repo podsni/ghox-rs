@@ -66,6 +66,13 @@ impl Sandbox {
         c.args(args)
             .current_dir(cwd)
             .env("HOME", self.home())
+            // Windows: the home directory is USERPROFILE, settings live in APPDATA,
+            // and git looks at USERPROFILE/HOMEDRIVE+HOMEPATH for the global config.
+            .env("USERPROFILE", self.home())
+            .env("APPDATA", self.path(".config"))
+            .env("LOCALAPPDATA", self.path("AppData/Local"))
+            .env_remove("HOMEDRIVE")
+            .env_remove("HOMEPATH")
             .env_remove("XDG_CONFIG_HOME")
             .env_remove("GHOX_GITHUB_API")
             .env("GIT_CONFIG_NOSYSTEM", "1")

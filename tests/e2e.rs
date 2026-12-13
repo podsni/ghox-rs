@@ -421,6 +421,7 @@ fn dlx_release_against_mock_api() {
 
 // ---- update / rollback ------------------------------------------------------------
 
+#[cfg(unix)]
 fn tar_gz(name: &str, data: &[u8]) -> Vec<u8> {
     let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(
         Vec::new(),
@@ -434,6 +435,7 @@ fn tar_gz(name: &str, data: &[u8]) -> Vec<u8> {
     builder.into_inner().unwrap().finish().unwrap()
 }
 
+#[cfg(unix)]
 fn sha256_hex(data: &[u8]) -> String {
     use sha2::Digest;
     hex::encode(sha2::Sha256::digest(data))
