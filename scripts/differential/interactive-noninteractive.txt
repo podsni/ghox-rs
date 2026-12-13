@@ -1,0 +1,26 @@
+
+fx_cfg; fx_repo ||| switch
+fx_cfg; fx_repo |||
+fx_cfg ||| ssh
+fx_cfg ||| dlx <<< 6
+fx_cfg ||| dlx <<< 9
+fx_cfg ||| dlx <<< 1
+fx_cfg ||| dlx <<< $'1\nftp://x\n\n'
+fx_cfg ||| dlx <<< $'5\n/nonexist\n\n'
+fx_cfg ||| test
+fx_cfg ||| global-ssh
+fx_cfg ||| edit
+fx_cfg ||| remove
+fx_cfg ||| ssh generate
+||| ssh generate
+||| ssh import
+||| test
+||| global-ssh
+||| edit
+||| remove
+fx_cfg ||| add <<< $'newacc\nN\nn@x.com\n'
+||| https://127.0.0.1:1/a/b.git
+fx_cfg ||| https://127.0.0.1:1/a/b.git <<< 1
+fx_cfg ||| git@127.0.0.1:a/b.git dest <<< 0
+||| ssh://bad
+||| http://x

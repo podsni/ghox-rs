@@ -1,0 +1,6 @@
+Usage:
+  ghox list [flags]
+
+Flags:
+  -h, --help   help for list
+

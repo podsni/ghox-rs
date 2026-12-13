@@ -1,0 +1,11 @@
+Remove GHOX binary and optionally configuration files from your system
+
+Usage:
+  ghox uninstall [flags]
+
+Flags:
+      --dry-run       Show what would be removed without actually removing
+  -f, --force         Skip confirmation prompts
+  -h, --help          help for uninstall
+      --keep-config   Keep configuration files (default when not using --purge)
+  -p, --purge         Remove configuration files as well

@@ -1,0 +1,221 @@
+{
+  "schema": "rust-anything-cases/1",
+  "cases": {
+    "bad-flag": {
+      "digest": "89c59eb6be27b2c919369063ed8b62802f02b1ebb59696dff0f551f63c8640eb",
+      "wild": []
+    },
+    "complete-flag-value": {
+      "digest": "bf9658c3d00750e89fa1af264258e45883683db85e07ced419f0b3c057b39135",
+      "wild": []
+    },
+    "complete-flags": {
+      "digest": "268fdbcf527bcbe8bc9ec94ef995c2cbef94fa3b5f87b4691a6faf7ffa0802fd",
+      "wild": []
+    },
+    "complete-long-flags": {
+      "digest": "a9c2a36f1fee2b082129a4de612c83939b2159815b20479e1197c38c0493c829",
+      "wild": []
+    },
+    "complete-nodesc": {
+      "digest": "20843a362f399cc24b2f297a54ea8d200085eed4a41ec1c342dfadd54403a264",
+      "wild": []
+    },
+    "complete-prefix": {
+      "digest": "7563dd8ddcda802bd4b8abab536e2edf2111e663b4fb5111033992d914adf378",
+      "wild": []
+    },
+    "complete-root": {
+      "digest": "a6c450f730ebb8e7bd89f3afc2e9efcf7eb1025666a4808f10f796eb63f259d5",
+      "wild": []
+    },
+    "completion-bash": {
+      "digest": "e1a942e17360e695973c53eeaf18f0f6ad4bb52826e4c0529e7e756ae1280082",
+      "wild": []
+    },
+    "completion-bash-nodesc": {
+      "digest": "edbb4a50e4f221e98ebe8262ddfb83ae413f05d095f85aefcd2a6df90f1d5887",
+      "wild": []
+    },
+    "completion-fish": {
+      "digest": "61d8e6b0cdb53dd1f509fbd343f5185cc7cf97a545e6007bf68c0c372021143c",
+      "wild": []
+    },
+    "completion-help": {
+      "digest": "59dc0f10b8e819435110b92d598a1cf5c94c329fb34ceceef58bcd09b30321d9",
+      "wild": []
+    },
+    "completion-powershell": {
+      "digest": "defd04fe2d5024a2d305b6eaa45dd4c69047ed25754aa7e85bac010d48dc37d1",
+      "wild": []
+    },
+    "completion-unknown": {
+      "digest": "3878950aa100e34786234821586d7a312430c48eec45384bea5f4000cff91f68",
+      "wild": []
+    },
+    "completion-zsh": {
+      "digest": "3935a0228dd657cc33d2b7b49a0b94389805ceda8371f3e2b70f858b3e5551e0",
+      "wild": []
+    },
+    "dlx-dir-bad-int": {
+      "digest": "f08cc35d53ae5de80e848acbfc3a08c5dc32e40dfc041271bd2563c71789c8d8",
+      "wild": []
+    },
+    "dlx-dir-help": {
+      "digest": "82c67780c5cf124d807c84e513b6ad674747b614ad43e7599730b2772e4c102f",
+      "wild": []
+    },
+    "dlx-dir-missing-value": {
+      "digest": "f1533e87a173457f2cff2c77612599c95f53fe2f8f558fc92d4ea7b2dc33cbf1",
+      "wild": []
+    },
+    "dlx-ftp": {
+      "digest": "61edae6550a8c0f10c9fd4384bbeb63838f4d0ea55346f3e07f3062914b27150",
+      "wild": []
+    },
+    "dlx-help": {
+      "digest": "cfceb36717c94170fea13a662be965d5102d19213635bb510b527ae1c5a985dc",
+      "wild": []
+    },
+    "dlx-list-missing": {
+      "digest": "cd287ffeaf11f873ce5b540e22c87cec87fc37c0807249a047a0c13559b2909f",
+      "wild": []
+    },
+    "dlx-nohost": {
+      "digest": "d2b85c95a18a34fd8894eb8f3a8a81fca7cd3149279398ac50695026fc27cf5b",
+      "wild": []
+    },
+    "double-dash-version": {
+      "digest": "788ec11eb5f5eb4f72c4e2ca7ae130d3eef44f9eb11c55e70115541bbc06bc03",
+      "wild": []
+    },
+    "gco-help": {
+      "digest": "b59b66ea24224a99a9b3b382a34852ca7c45697a32630f7c72d3e2464c1474b2",
+      "wild": []
+    },
+    "gco-missing-arg": {
+      "digest": "c5952624621305e49ac3ef195dc713575603cca25087298fd27ff3086215de4b",
+      "wild": []
+    },
+    "gco-too-many": {
+      "digest": "9d45ba5b3fb94ed389947e71b5c3c2387e0cf121f62a6cbe64e9eb7090c3f9bd",
+      "wild": []
+    },
+    "health-empty": {
+      "digest": "75f6ff876905e6de5b2ec90e0bf24e8d1d4949967069be37d707b85353d6ed0b",
+      "wild": []
+    },
+    "help": {
+      "digest": "4dc81501375d14e8ba5c21ca4a4d19dda7581a3704cfe75e168fa90e8adddac9",
+      "wild": []
+    },
+    "help-cmd": {
+      "digest": "c7016c4fbf1f6248d2bb9b9a7f918369fcedd31c8d613f146d84b656580ea0c4",
+      "wild": []
+    },
+    "help-dlx-dir": {
+      "digest": "15a4e5f2c95837fa0b5c4a62d8090548845f9b494721b84af052ce78e5acac82",
+      "wild": []
+    },
+    "help-help": {
+      "digest": "942fba895155c7c541ed4eaae7fa3301a42a45eb4cdd40174479b16178222077",
+      "wild": []
+    },
+    "help-short": {
+      "digest": "935eca75dd191f202f03952b5328e88ad5f955a4ddbca38f54c8d65e31d6e596",
+      "wild": []
+    },
+    "help-switch": {
+      "digest": "56a92babbc51d99fb84e3ff8b36ae1369d1dbb1104ccf6ad05c45fb3d24bb25b",
+      "wild": []
+    },
+    "help-unknown": {
+      "digest": "5b837561fb3cea6cfb43e12dc73e99bd63ab5f62eeddd28a9cab6a5e0a4b9f29",
+      "wild": []
+    },
+    "hv": {
+      "digest": "b642f78b2e54c7e4ac313cd6de66de993124b2653899a969d2e338d0ff82066a",
+      "wild": []
+    },
+    "list-bad-flag": {
+      "digest": "42b9a2bd8eb66303d473d8589f744428606e89be18c07e234c02f4aa21765cd0",
+      "wild": []
+    },
+    "list-empty": {
+      "digest": "4cf72c98f7b24b616697c596eadfc8ef6fd682db291a8074d869869ba0ed6fcf",
+      "wild": []
+    },
+    "log-empty": {
+      "digest": "7af173d639f6e9d751c7e29063bee450a7ef2ecc9bd882d56c026d3b998c01c4",
+      "wild": []
+    },
+    "remove-empty": {
+      "digest": "9d08329144fda8e8f9ac7f6ec2371f0fab632b354c2671f33bde414b82da9fb1",
+      "wild": []
+    },
+    "setmail-missing": {
+      "digest": "39a78fb45ca3ea94bca1fabab1181731b08ff200b961233cdda58f9015e90768",
+      "wild": []
+    },
+    "shove-missing": {
+      "digest": "f8dd0e2273572471fa90e6a9853b4fea8918524bb6b080e2de1cad88122ba300",
+      "wild": []
+    },
+    "ssh-help": {
+      "digest": "91110a9c1abcafe00baf0581133fdd767c32b83e678fd0357ce72cd652211a0f",
+      "wild": []
+    },
+    "ssh-unknown-sub": {
+      "digest": "fdfb1a1ff619bf0e4088c42442e7b82ce2b747ddf7bc417b7bd8e6a4544a0a2f",
+      "wild": []
+    },
+    "status-not-repo": {
+      "digest": "bda996b3022f3812df50f0a53d3b0d2761ba0343ed6288e2d862587d224ae5ca",
+      "wild": []
+    },
+    "suggest": {
+      "digest": "1f5bbb61ec027f7befadf40340ab5d110f09face90764dc92bcfa3909cf22768",
+      "wild": []
+    },
+    "switch-bad-method": {
+      "digest": "ab4115da69a574e7b0e3f241838e96b42dd2770f167a705a0fb1843b137e4a56",
+      "wild": []
+    },
+    "switch-help": {
+      "digest": "73009b2abf8ec586b4d3da1885ee9d38e298616f9e4213605b2bfdd340e2fee5",
+      "wild": []
+    },
+    "switch-too-many": {
+      "digest": "1704cf863bc21b65a98668ec05f858506f5ed6f999a0f71ede9dab8cd73fd512",
+      "wild": []
+    },
+    "uninstall-help": {
+      "digest": "5d1594e9309261cffac2e56652c537d1274aaf7fcbd12256aa161f0e4c8fb5ba",
+      "wild": []
+    },
+    "unknown-cmd": {
+      "digest": "b87b97146dd84dc7af5c295e4094b7253c2ae01567add2b4cf102957fad57c23",
+      "wild": []
+    },
+    "update-help": {
+      "digest": "c4f3a9c894cef6097b10fccd5a14fac745410f3c63c0854c16ffb86527fa2a76",
+      "wild": []
+    },
+    "version-cmd": {
+      "digest": "23074d6a5e3093550beac4ffdb3b89cb37ce5c5eb4ec19e9054549ae7130f04c",
+      "wild": []
+    },
+    "version-extra-arg": {
+      "digest": "a4708f48bb0c7c4b69d6fefc0eb06eb00935e2de3b326e192d7e704f96b6fa4e",
+      "wild": []
+    },
+    "version-flag": {
+      "digest": "c6867f378b9d3a90983a614002ad2aca96048640541fbddd668a362c32d2d3ac",
+      "wild": []
+    },
+    "version-short": {
+      "digest": "8cf8cb4751a35bbf984db456e16fd8e31f935eb26330380889fb3b28de1aca03",
+      "wild": []
+    }
+  }
+}

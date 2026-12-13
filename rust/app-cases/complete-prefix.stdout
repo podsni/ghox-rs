@@ -1,0 +1,9 @@
+setmail	Set global git user.email
+setname	Set global git user.name
+shove	git add, commit, and push
+shovenc	git add, commit, and push (no confirm)
+showconfig	Show git configuration
+ssh	SSH key management
+status	Show current repository status
+switch	Switch this repository to an account
+:4

@@ -1,0 +1,21 @@
+fx_cfg; printf '%s' '{"accounts":[5]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{},{"name":5}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"ssh":{"keyPath":1}}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{},{"ssh":5}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"token":{"token":[]}}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"activityLog":[{},{},{"success":"x"}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"healthChecks":[{"sshValid":1}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"healthChecks":[3]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"lastHealthCheck":1}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"platform":{"type":true}}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"ACCOUNTS":[{"NAME":3}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '[1]' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '"x"' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"name":"a"}]} trailing' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '   ' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"name":"\ud800"}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"a":1,"a":2}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[1,{"name":2}]}' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' 'null' > ~/.config/ghox/config.json ||| list
+fx_cfg; printf '%s' '{"accounts":[{"ssh":null,"token":{"username":1}}]}' > ~/.config/ghox/config.json ||| list

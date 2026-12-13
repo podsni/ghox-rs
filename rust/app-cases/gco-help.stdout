@@ -1,0 +1,7 @@
+git checkout
+
+Usage:
+  ghox gco [branch] [flags]
+
+Flags:
+  -h, --help   help for gco

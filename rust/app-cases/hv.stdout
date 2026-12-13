@@ -1,0 +1,50 @@
+GHOX - Interactive CLI tool for managing multiple GitHub accounts per repository with universal download capabilities
+
+Usage:
+  ghox [flags]
+  ghox [command]
+
+Available Commands:
+  add         Add a new account
+  completion  Generate the autocompletion script for the specified shell
+  dlx         Universal file downloader
+  edit        Edit an account
+  gb          git branch
+  gba         git branch -a
+  gbr         git branch -r
+  gcb         git checkout -b (create new branch)
+  gco         git checkout
+  gd          git diff
+  gds         git diff --staged
+  gf          git fetch origin
+  gl          git log --oneline
+  global-ssh  Switch SSH globally
+  gp          git pull
+  gpr         git pull --rebase
+  greset      git reset HEAD
+  gs          git status
+  gst         git stash
+  gstp        git stash pop
+  health      Check health of all accounts
+  help        Help about any command
+  list        List all configured accounts
+  log         Show activity log
+  remove      Remove an account
+  setmail     Set global git user.email
+  setname     Set global git user.name
+  shove       git add, commit, and push
+  shovenc     git add, commit, and push (no confirm)
+  showconfig  Show git configuration
+  ssh         SSH key management
+  status      Show current repository status
+  switch      Switch this repository to an account
+  test        Test SSH/Token connection
+  uninstall   Uninstall GHOX from your system
+  update      Update ghox to the latest version
+  version     Show version information
+
+Flags:
+  -h, --help      help for ghox
+  -v, --version   version for ghox
+
+Use "ghox [command] --help" for more information about a command.

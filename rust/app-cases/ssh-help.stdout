@@ -1,0 +1,17 @@
+SSH key management
+
+Usage:
+  ghox ssh [flags]
+  ghox ssh [command]
+
+Available Commands:
+  generate    Generate a new SSH key for an account
+  global      Switch SSH globally
+  import      Import an existing SSH private key into ~/.ssh for an account
+  list        List SSH keys
+  test        Test SSH connection
+
+Flags:
+  -h, --help   help for ssh
+
+Use "ghox ssh [command] --help" for more information about a command.

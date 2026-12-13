@@ -1,0 +1,8 @@
+Help provides help for any command in the application.
+Simply type ghox help [path to command] for full details.
+
+Usage:
+  ghox help [command] [flags]
+
+Flags:
+  -h, --help   help for help

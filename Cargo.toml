@@ -1,0 +1,52 @@
+[package]
+name = "ghox"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Beautiful GitHub account switcher & universal downloader (Rust port of ghox)"
+license = "MIT"
+repository = "https://github.com/podsni/ghox"
+readme = "README.md"
+keywords = ["git", "github", "ssh", "cli", "accounts"]
+categories = ["command-line-utilities", "development-tools"]
+resolver = "3"
+
+[[bin]]
+name = "ghox"
+path = "src/main.rs"
+
+[lib]
+name = "ghox"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+url = "2"
+percent-encoding = "2"
+sha2 = "0.10"
+hex = "0.4"
+flate2 = "1"
+tar = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+regex = "1"
+tempfile = "3"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+crossterm = "0.28"
+unicode-width = "0.2"
+ctrlc = { version = "3", features = ["termination"] }
+os_pipe = "1"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.52"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

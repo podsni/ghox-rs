@@ -1,0 +1,6 @@
+bin.name = "ghox"
+args = ["--help"]
+env.add.HOME = "/tmp/ra-ghox-home"
+env.add.XDG_CONFIG_HOME = ""
+status.code = 0
+fs.sandbox = true

@@ -1,0 +1,9 @@
+Usage:
+  ghox dlx dir [url] [flags]
+
+Flags:
+  -b, --branch string   Branch/tag/commit
+  -n, --depth int       Max directory depth (default 10)
+  -d, --dir string      Output directory
+  -h, --help            help for dir
+

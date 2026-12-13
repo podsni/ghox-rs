@@ -1,0 +1,20 @@
+Download files from any URL (HTTP/HTTPS) or Git repositories
+
+Usage:
+  ghox dlx [url] [flags]
+  ghox dlx [command]
+
+Available Commands:
+  dir         Download a directory from Git repository
+  file        Download a single file from Git repository
+  list        Download files from a URL list file
+  release     Download release assets from GitHub
+
+Flags:
+  -d, --dir string      Output directory
+  -h, --help            help for dlx
+  -i, --info            Show file info before download
+  -o, --output string   Output filename
+  -w, --overwrite       Overwrite existing files
+
+Use "ghox dlx [command] --help" for more information about a command.

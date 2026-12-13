@@ -1,0 +1,83 @@
+
+--help
+-h
+help
+help switch
+help foo
+help dlx dir
+--version
+-v
+version
+foo
+swich
+switc
+--badflag
+gco
+gco a b
+gco -h
+ssh foo
+ssh --help
+dlx --help
+dlx dir --help
+dlx dir -n abc x
+dlx dir --depth
+switch -h
+switch a b
+switch --method
+switch -m bad x
+list
+status
+log
+health
+completion --help
+completion bash
+completion zsh
+completion fish
+completion powershell
+completion bash --no-descriptions
+completion zsh --no-descriptions
+completion fish --no-descriptions
+completion powershell --no-descriptions
+completion foo
+__complete ""
+__complete s
+__complete switch ""
+__complete dlx dir -
+__complete dlx dir --
+__complete --
+__complete -
+__completeNoDesc ""
+__complete help ""
+__complete completion ""
+__complete dlx ""
+__complete switch -m ""
+__complete switch --method=
+remove
+remove x
+edit x
+test x
+ssh list
+ssh generate x
+ssh import x
+showconfig --help
+setmail
+setmail a b
+shove
+dlx
+dlx ftp://x
+dlx https:///nohost
+dlx list /nonexistent
+dlx file
+dlx release
+update --help
+update --rollback
+-- version
+version extra
+version -x
+list --foo
+-hv
+-vh
+help help
+help completion bash
+gs -- a
+gco -- -x

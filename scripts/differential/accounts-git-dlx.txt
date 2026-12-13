@@ -1,0 +1,61 @@
+
+fx_cfg ||| list
+fx_cfg ||| status
+fx_cfg; fx_repo ||| status
+fx_cfg; fx_repo ||| list
+fx_cfg; fx_repo https://gitlab.com/a/b.git ||| status
+fx_cfg; fx_repo ||| switch work; git config --local --list | sort; cat ~/.config/ghox/config.json
+fx_cfg; fx_repo ||| switch work -m token; git config --local --list | sort; cat ~/.git-credentials; cat ~/.config/ghox/config.json | head -40
+fx_cfg; fx_repo ||| switch personal; git remote -v
+fx_cfg; fx_repo ||| switch nobody
+fx_cfg; fx_repo ||| switch lab
+fx_cfg; fx_repo ||| switch lab --force; git remote -v; git config --local --list | sort
+fx_cfg; fx_repo ||| switch Personal -m ssh
+fx_cfg ||| switch work
+fx_cfg; fx_repo ||| log
+fx_cfg; fx_repo ||| switch work >/dev/null; TZ=UTC $BIN log | sed 's/[0-9-]* [0-9:]*/TS/'
+fx_cfg ||| remove work
+fx_cfg ||| remove work --yes; cat ~/.config/ghox/config.json
+fx_cfg; printf 'https://workuser:tok123@github.com\nhttps://other:x@github.com\n' > ~/.git-credentials ||| remove WORK -y; cat ~/.git-credentials
+fx_cfg ||| remove nobody -y
+fx_cfg ||| test nobody
+fx_cfg ||| test lab
+fx_cfg ||| ssh list
+fx_cfg ||| ssh generate Personal <<< ''; ls ~/.ssh; cat ~/.config/ghox/config.json | head -20
+fx_cfg ||| ssh generate work
+fx_cfg ||| ssh import work ~/.ssh/id_work <<< 'imported'
+fx_cfg; cp ~/.ssh/id_work /tmp/srckey_$$ ||| ssh import Personal /tmp/srckey_$$ <<< $'mykey\nn\nn'; ls -l ~/.ssh | awk '{print \$1, \$NF}'; cat ~/.config/ghox/config.json | grep -A2 Personal
+fx_cfg ||| ssh import nobody x
+fx_cfg ||| ssh import work /nonexistent
+fx_cfg ||| edit work <<< $'work2\n\n\n\n\nnewuser\n'; cat ~/.config/ghox/config.json | head -30
+fx_cfg ||| edit work <<< $'Personal\n'
+fx_cfg ||| edit lab <<< $'\n\n\nhttps://Git.Example.ORG/\n\n\n\n'; grep -A3 platform ~/.config/ghox/config.json
+fx_cfg ||| edit lab <<< $'\n\n\nbad host!\n'
+fx_cfg ||| add <<< $'work\n'
+fx_cfg ||| add <<< $'\n'
+||| add <<< $'new\nN\nn@x.com\n'
+fx_cfg; fx_repo ||| shovenc
+fx_repo; echo hi > f.txt ||| shovenc first commit; git log --oneline | wc -l
+fx_repo ||| gs
+fx_repo ||| gco nonexist
+fx_repo ||| gb
+||| gs
+||| setname Hendra Bangun; git config --global user.name
+||| setmail notanemail; git config --global user.email
+||| showconfig | grep -v '^$' | head -3
+fx_cfg ||| health
+||| health
+fx_cfg; echo '{bad' > ~/.config/ghox/config.json ||| list
+fx_cfg; echo '{bad' > ~/.config/ghox/config.json ||| add
+fx_cfg; echo '{"accounts": 5}' > ~/.config/ghox/config.json ||| list
+fx_cfg; echo '{"accounts": [{"name": 5}]}' > ~/.config/ghox/config.json ||| status
+mkdir -p ~/.config/ghe; echo '{"accounts":[{"name":"legacy","gitEmail":"l@x"}]}' > ~/.config/ghe/config.json ||| list; ls ~/.config; cat ~/.config/ghox/config.json
+fx_cfg; echo '{"accounts":[],"unknownField":1, "lastHealthCheck": "x"}' > ~/.config/ghox/config.json ||| ssh generate x
+fx_cfg; mkdir -p d; printf '# c\n\n  \n' > urls.txt ||| dlx list urls.txt
+||| dlx https://127.0.0.1:1/file.txt
+||| dlx http://127.0.0.1:1/file.txt -o x
+||| dlx file https://example.com/x
+||| dlx dir https://notgit.example/x
+||| dlx release https://gitlab.com/a/b
+||| dlx release not-a-url
+||| -- https://github.com/a/b

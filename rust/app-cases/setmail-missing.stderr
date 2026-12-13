@@ -1,0 +1,6 @@
+Usage:
+  ghox setmail [email] [flags]
+
+Flags:
+  -h, --help   help for setmail
+

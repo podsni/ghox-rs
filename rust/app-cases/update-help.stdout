@@ -1,0 +1,12 @@
+Check for updates, download and install the latest version of ghox
+
+Usage:
+  ghox update [flags]
+
+Flags:
+      --changelog   Show changelog before updating
+  -c, --check       Check for updates without installing
+  -f, --force       Force update without confirmation
+  -h, --help        help for update
+      --rollback    Rollback to previous version
+  -y, --yes         Auto-confirm prompts

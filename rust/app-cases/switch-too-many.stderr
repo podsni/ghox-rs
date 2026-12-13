@@ -1,0 +1,12 @@
+Usage:
+  ghox switch [account] [flags]
+
+Examples:
+  ghox switch work
+  ghox switch work --method token
+
+Flags:
+  -f, --force           switch even if origin is on a different host than the account
+  -h, --help            help for switch
+  -m, --method string   authentication method: ssh or token (default: ssh when configured)
+

@@ -1,0 +1,5 @@
+--branch	Branch/tag/commit
+--depth	Max directory depth
+--dir	Output directory
+--help	help for dir
+:4
