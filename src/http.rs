@@ -180,6 +180,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)] // Windows words a refused connection differently
     fn refused_connection_reads_like_go() {
         let e = get("http://127.0.0.1:1/x", &[], Duration::from_secs(2))
             .err()

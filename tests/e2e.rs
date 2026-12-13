@@ -581,7 +581,9 @@ fn uninstall_dry_run_then_real() {
     std::fs::create_dir_all(&bindir).unwrap();
     let installed = bindir.join("ghox");
     std::fs::copy(BIN, &installed).unwrap();
-    let bin = installed.to_str().unwrap();
+    // uninstall resolves symlinks (macOS: /var -> /private/var), so compare that path
+    let resolved = std::fs::canonicalize(&installed).unwrap();
+    let bin = resolved.to_str().unwrap();
 
     let out = s.run_bin(bin, &s.repo(), &["uninstall", "--dry-run"], "");
     assert_eq!(out.code, 0, "{}", out.all());

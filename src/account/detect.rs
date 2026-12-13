@@ -192,7 +192,8 @@ mod tests {
             user_email: "jane@corp.com".into(),
             host: "github.com".into(),
             is_ssh: true,
-            ssh_key: "/home/j/.ssh/id_work".into(),
+            // normalized like load_repo_context does (backslashes on Windows)
+            ssh_key: crate::platform::normalize_path("/home/j/.ssh/id_work"),
             credential_user: String::new(),
         }
     }

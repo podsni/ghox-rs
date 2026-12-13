@@ -281,7 +281,12 @@ mod tests {
                 f,
                 flate2::Compression::default(),
             ));
-            for (name, data) in [("README.md", &b"readme"[..]), ("dist/ghex", &b"BIN"[..])] {
+            let legacy = if crate::platform::is_windows() {
+                "dist/ghex.exe"
+            } else {
+                "dist/ghex"
+            };
+            for (name, data) in [("README.md", &b"readme"[..]), (legacy, &b"BIN"[..])] {
                 let mut h = tar::Header::new_gnu();
                 h.set_size(data.len() as u64);
                 h.set_mode(0o644);
