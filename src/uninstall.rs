@@ -302,10 +302,17 @@ fn remove_executable(path: &str, install_dir: &str) -> Result<(), String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(e) => crate::config::go_io_error("remove", path, &e),
     };
+    // current_exe() keeps whatever spelling the process was started with (8.3 names such as
+    // RUNNER~1, other case), so compare the resolved forms of both paths
+    let resolved = |p: &std::path::Path| {
+        platform::resolve_symlinks(p)
+            .unwrap_or_else(|_| platform::strip_verbatim(&p.to_string_lossy()))
+    };
     let me = std::env::current_exe()
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(|p| resolved(&p))
         .unwrap_or_default();
-    if me.is_empty() || !gopath::clean(&me).eq_ignore_ascii_case(&gopath::clean(path)) {
+    let target = resolved(std::path::Path::new(path));
+    if me.is_empty() || !gopath::clean(&me).eq_ignore_ascii_case(&gopath::clean(&target)) {
         return Err(err);
     }
     let pending = format!("{path}.uninstall");

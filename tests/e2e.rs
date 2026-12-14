@@ -659,18 +659,22 @@ fn uninstall_dry_run_then_real() {
     // uninstall resolves symlinks (macOS: /var -> /private/var, Windows 8.3 names), so compare that path
     let resolved = ghox::platform::resolve_symlinks(&installed).unwrap();
     let bin = resolved.as_str();
+    // start it through the unresolved spelling: on Windows runners that is the 8.3 form
+    // (RUNNER~1) of the very same file, which the self-delete logic must still recognise
+    let launch = installed.to_str().unwrap().to_string();
+    let launch = launch.as_str();
 
-    let out = s.run_bin(bin, &s.repo(), &["uninstall", "--dry-run"], "");
+    let out = s.run_bin(launch, &s.repo(), &["uninstall", "--dry-run"], "");
     assert_eq!(out.code, 0, "{}", out.all());
     assert!(out.stdout.contains(&format!("Binary: {bin}")));
     assert!(out.stdout.contains("Dry run mode"));
     assert!(installed.exists());
 
-    let out = s.run_bin(bin, &s.repo(), &["uninstall"], "n\n");
+    let out = s.run_bin(launch, &s.repo(), &["uninstall"], "n\n");
     assert!(out.stdout.contains("Uninstallation cancelled"));
     assert!(installed.exists());
 
-    let out = s.run_bin(bin, &s.repo(), &["uninstall", "--force"], "");
+    let out = s.run_bin(launch, &s.repo(), &["uninstall", "--force"], "");
     assert_eq!(out.code, 0, "{}", out.all());
     assert!(!installed.exists());
     assert!(
@@ -681,7 +685,7 @@ fn uninstall_dry_run_then_real() {
     // an emptied install directory is removed on Windows
     std::fs::create_dir_all(&bindir).unwrap();
     std::fs::copy(BIN, &installed).unwrap();
-    let out = s.run_bin(bin, &s.repo(), &["uninstall", "--force", "--purge"], "");
+    let out = s.run_bin(launch, &s.repo(), &["uninstall", "--force", "--purge"], "");
     assert_eq!(out.code, 0, "{}", out.all());
     assert!(!installed.exists());
     assert!(!s.path(".config/ghox").exists());
