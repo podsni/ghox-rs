@@ -22,6 +22,10 @@ Platform hardening: Windows, Linux and macOS.
   interruption while writing could leave a truncated file. The file is now
   edited losslessly, keeps its CRLF/BOM and permissions, is written through a
   temporary file, and a symlink is edited at its target.
+- **Windows: `ghox uninstall` could not remove itself** when started through an 8.3 short
+  path (`C:\Users\RUNNER~1\...`): the self-delete logic compared the short and the long
+  spelling of the same file and gave up with "permission denied". Both paths are
+  resolved before they are compared.
 - **Windows: `ghox uninstall --dry-run` reported a PATH entry** when the install
   directory was only a prefix of another entry (`C:\bin` vs `C:\bin2`).
 - **Windows: `dlx` could not save files** whose server-provided name had
