@@ -47,10 +47,8 @@ fn running_binary_path() -> String {
     let Ok(exe) = std::env::current_exe() else {
         return String::new();
     };
-    let exe = std::fs::canonicalize(&exe)
-        .unwrap_or(exe)
-        .to_string_lossy()
-        .into_owned();
+    let exe = platform::resolve_symlinks(&exe)
+        .unwrap_or_else(|_| platform::strip_verbatim(&exe.to_string_lossy()));
     let base = gopath::base(&exe);
     if base.strip_suffix(".exe").unwrap_or(&base) != BINARY_NAME {
         return String::new();
@@ -121,10 +119,13 @@ impl Service {
                 p.files_to_remove.push(d.clone());
             }
         }
+        // an exact entry, not a prefix (`C:\bin` must not match `C:\bin2`)
         if platform::is_windows()
-            && std::env::var("PATH")
-                .unwrap_or_default()
-                .contains(&self.install_dir)
+            && remove_path_entry(
+                &std::env::var("PATH").unwrap_or_default(),
+                &self.install_dir,
+            )
+            .1
         {
             p.path_entry = self.install_dir.clone();
         }
@@ -377,6 +378,13 @@ fn remove_from_user_path(dir: &str) -> Result<bool, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn path_entry_must_match_exactly() {
+        let (out, changed) = remove_path_entry(r"C:\bin2;C:\binary", r"C:\bin");
+        assert!(!changed);
+        assert_eq!(out, r"C:\bin2;C:\binary");
+    }
 
     #[test]
     fn path_entry_removal() {

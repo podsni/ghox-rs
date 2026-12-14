@@ -57,6 +57,30 @@ every build.
   `[Environment]::SetEnvironmentVariable`, which sends the same broadcast.
 - **The `ghe` rename shim was not ported.**
 
+## Platform hardening (v0.2.1)
+
+- **Windows verbatim paths:** `std::fs::canonicalize` returns `\\?\C:\...`. Go's
+  `filepath.EvalSymlinks` does not, and every path helper here follows Go, so
+  `platform::resolve_symlinks` strips the prefix. `gopath` also learned Go's UNC
+  volume rule (`\\host\share`) so such paths are never collapsed.
+- **Colors:** `detect_profile` is termenv 0.15's rule set (`NO_COLOR`,
+  `CLICOLOR`, `CLICOLOR_FORCE`, `TERM`/`COLORTERM`), checked against the Go
+  binary in a pty. Intentional deviation: on Windows a console that rejects
+  virtual-terminal processing is treated as plain text.
+- **`~/.ssh/config`:** edited as lossless text (invalid bytes round-trip through
+  private-use characters), CRLF and BOM restored on save, written atomically at
+  the symlink target. The Go version rewrites the file with `os.WriteFile`
+  and would turn CRLF files into mixed ones; this is an intentional
+  improvement, and the bytes of an LF/UTF-8 file are identical to Go's.
+- **Windows file names in `dlx`:** forbidden characters and device names are
+  replaced; Unix names are untouched (Go parity).
+- **No `unsafe` was needed.** `#![forbid(unsafe_code)]` stays.
+- **No shell rc editing:** the Go installer does not touch `.bashrc`/`.zshrc`, so
+  neither does the port's uninstall; only the Windows user PATH is edited.
+- **Version:** the crate has its own patch version (v0.2.1); `ghox version` prints
+  it. The differential tests mask `ghox v0.2.x` so the Go v0.2.0 output still
+  compares equal.
+
 ## Verification status
 
 - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and
@@ -64,4 +88,6 @@ every build.
   Go differential tests.
 - `rust-anything app replay`: 54/54.
 - `scripts/differential`: 188/188 against the Go binary.
-- The Windows code has not been compiled.
+- Windows: CI builds and tests natively on windows-latest and windows-11-arm;
+  locally the code is cross-checked with the `x86_64-pc-windows-gnu` target and
+  run under Wine.

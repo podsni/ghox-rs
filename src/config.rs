@@ -479,9 +479,19 @@ pub fn write_atomic(path: &str, data: &[u8], mode: u32, prefix: &str) -> Result<
         }
     }
     tmp.as_file().sync_all().ok();
-    tmp.persist(path)
-        .map_err(|e| go_io_error("rename", path, &e.error))?;
-    Ok(())
+    // Windows: a virus scanner or indexer can hold the target for a moment
+    let mut attempt = 0;
+    loop {
+        match tmp.persist(path) {
+            Ok(_) => return Ok(()),
+            Err(e) if platform::is_windows() && attempt < 5 => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(40 * attempt));
+                tmp = e.file;
+            }
+            Err(e) => return Err(go_io_error("rename", path, &e.error)),
+        }
+    }
 }
 
 /// Formats an I/O error the way Go's `*PathError` prints.

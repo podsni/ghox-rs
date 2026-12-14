@@ -1376,16 +1376,26 @@ pub fn completion_script(shell: &str, no_desc: bool) -> String {
         "fish" => include_str!("completions/fish.txt"),
         _ => include_str!("completions/powershell.txt"),
     };
+    // a checkout with autocrlf would embed CRLF; the scripts are LF (bash cannot read CRLF)
+    let s = s.replace("\r\n", "\n");
     if no_desc {
         s.replace(" __complete ", " __completeNoDesc ")
     } else {
-        s.to_string()
+        s
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn completion_scripts_are_lf_only() {
+        for shell in ["bash", "zsh", "fish", "powershell"] {
+            let s = completion_script(shell, false);
+            assert!(!s.is_empty() && !s.contains('\r'), "{shell}");
+        }
+    }
 
     fn cli() -> Cli {
         let root = Cmd::new("ghox")

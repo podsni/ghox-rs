@@ -12,9 +12,7 @@ pub struct BinaryManager {
 /// The running executable with symlinks resolved.
 pub fn get_current_binary_path() -> Result<String, String> {
     let exe = std::env::current_exe().map_err(|e| format!("failed to get executable path: {e}"))?;
-    let exe =
-        std::fs::canonicalize(&exe).map_err(|e| format!("failed to resolve symlinks: {e}"))?;
-    Ok(exe.to_string_lossy().into_owned())
+    platform::resolve_symlinks(&exe).map_err(|e| format!("failed to resolve symlinks: {e}"))
 }
 
 pub fn get_backup_path() -> String {
@@ -172,6 +170,18 @@ impl BinaryManager {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Windows: `fs::canonicalize` yields `\\?\C:\...`, which Go-style path helpers
+    /// used to mangle, so the update could not even probe the install directory.
+    #[test]
+    fn running_binary_path_is_an_ordinary_usable_path() {
+        let p = get_current_binary_path().unwrap();
+        assert!(!p.starts_with(r"\\?\"), "{p}");
+        assert!(platform::file_exists(&p), "{p}");
+        let dir = gopath::dir(&p);
+        assert!(platform::is_dir(&dir), "dir of {p} is {dir}");
+        check_write_permission(&p).unwrap();
+    }
 
     #[test]
     fn backup_replace_restore() {

@@ -19,13 +19,38 @@ pub const SEP: char = '\\';
 #[cfg(not(windows))]
 pub const SEP: char = '/';
 
-/// Length of a Windows volume prefix such as `C:`; always 0 elsewhere.
+/// Length of a Windows volume prefix: `C:` or `\\host\share`; always 0 elsewhere.
 fn volume_len(p: &str) -> usize {
     if cfg!(windows) {
         let b = p.as_bytes();
         if b.len() >= 2 && b[1] == b':' && b[0].is_ascii_alphabetic() {
             return 2;
         }
+        return unc_volume_len(p);
+    }
+    0
+}
+
+/// Length of a leading `\\host\share` (also `\\?\C:`), like Go's `volumeNameLen`; 0 if none.
+pub fn unc_volume_len(p: &str) -> usize {
+    let b = p.as_bytes();
+    let sep = |c: u8| c == b'/' || c == b'\\';
+    if b.len() < 5 || !sep(b[0]) || !sep(b[1]) || sep(b[2]) || b[2] == b'.' {
+        return 0;
+    }
+    let mut n = 3;
+    while n < b.len() - 1 {
+        if sep(b[n]) {
+            n += 1;
+            if sep(b[n]) || b[n] == b'.' {
+                return 0;
+            }
+            while n < b.len() && !sep(b[n]) {
+                n += 1;
+            }
+            return n;
+        }
+        n += 1;
     }
     0
 }
@@ -33,10 +58,19 @@ fn volume_len(p: &str) -> usize {
 /// `filepath.Clean`.
 pub fn clean(path: &str) -> String {
     let vol_len = volume_len(path);
-    let vol = &path[..vol_len];
     let rest = &path[vol_len..];
+    // a UNC volume keeps its text but always uses backslashes
+    let vol = &if vol_len > 2 {
+        path[..vol_len].replace('/', "\\")
+    } else {
+        path[..vol_len].to_string()
+    };
     if rest.is_empty() {
-        return format!("{vol}.");
+        return if vol_len > 2 {
+            vol.clone()
+        } else {
+            format!("{vol}.")
+        };
     }
     let rooted = rest.starts_with(is_sep);
     let mut out: Vec<&str> = Vec::new();
@@ -171,5 +205,39 @@ mod tests {
         assert_eq!(dir("b"), ".");
         assert_eq!(dir("/"), "/");
         assert_eq!(url_base("/x/y.txt"), "y.txt");
+    }
+}
+
+#[cfg(test)]
+mod volume_tests {
+    use super::*;
+
+    #[test]
+    fn unc_volumes_match_go() {
+        assert_eq!(unc_volume_len(r"\\host\share\dir"), 12);
+        assert_eq!(unc_volume_len(r"\\host\share"), 12);
+        assert_eq!(unc_volume_len(r"//host/share/x"), 12);
+        assert_eq!(unc_volume_len(r"\\?\C:\Users\a"), 6);
+        assert_eq!(unc_volume_len(r"\\host"), 0);
+        assert_eq!(unc_volume_len(r"\\.\pipe\x"), 0);
+        assert_eq!(unc_volume_len(r"\\\x\y"), 0);
+        assert_eq!(unc_volume_len(r"C:\x"), 0);
+        assert_eq!(unc_volume_len("/usr/bin"), 0);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_unc_and_verbatim_paths_survive_clean() {
+        assert_eq!(clean(r"\\host\share\a\..\b"), r"\\host\share\b");
+        assert_eq!(clean(r"\\host\share"), r"\\host\share");
+        assert_eq!(
+            clean(r"\\?\C:\Users\a\ghox.exe"),
+            r"\\?\C:\Users\a\ghox.exe"
+        );
+        assert_eq!(dir(r"\\?\C:\Users\a\ghox.exe"), r"\\?\C:\Users\a");
+        assert_eq!(dir(r"\\host\share\x"), r"\\host\share\");
+        assert_eq!(base(r"\\host\share\x\y.exe"), "y.exe");
+        assert_eq!(join2(r"\\host\share", "x"), r"\\host\share\x");
+        assert_eq!(clean(r"C:\a\..\.."), r"C:\");
     }
 }

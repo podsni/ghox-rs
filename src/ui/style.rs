@@ -32,23 +32,62 @@ enum Profile {
 fn profile() -> Profile {
     static P: OnceLock<Profile> = OnceLock::new();
     *P.get_or_init(|| {
-        if !std::io::stdout().is_terminal() {
-            return Profile::Ascii;
-        }
-        let term = std::env::var("TERM").unwrap_or_default();
-        let colorterm = std::env::var("COLORTERM")
-            .unwrap_or_default()
-            .to_lowercase();
-        if term == "dumb" {
-            Profile::Ascii
-        } else if colorterm == "truecolor" || colorterm == "24bit" || cfg!(windows) {
-            Profile::TrueColor
-        } else if term.contains("256color") {
-            Profile::Ansi256
-        } else {
-            Profile::Ansi
-        }
+        let tty = std::io::stdout().is_terminal();
+        // A Windows console that cannot process escape sequences gets plain text.
+        let vt = !cfg!(windows) || windows_vt_enabled(tty);
+        detect_profile(tty && vt, cfg!(windows), |k| std::env::var(k).ok())
     })
+}
+
+#[cfg(windows)]
+fn windows_vt_enabled(tty: bool) -> bool {
+    !tty || crossterm::ansi_support::supports_ansi()
+}
+
+#[cfg(not(windows))]
+fn windows_vt_enabled(_tty: bool) -> bool {
+    true
+}
+
+/// The color profile termenv (used by the Go original) picks for an environment.
+///
+/// `NO_COLOR` (any value) and `CLICOLOR=0` switch colors off, `CLICOLOR_FORCE`
+/// (any value but `0`) turns basic ANSI on even for pipes, and an unknown or
+/// empty `TERM` means no colors on Unix. Windows consoles always get true color.
+fn detect_profile(tty: bool, windows: bool, env: impl Fn(&str) -> Option<String>) -> Profile {
+    let get = |k: &str| env(k).unwrap_or_default();
+    let forced = {
+        let f = get("CLICOLOR_FORCE");
+        !f.is_empty() && f != "0"
+    };
+    if !get("NO_COLOR").is_empty() || (get("CLICOLOR") == "0" && !forced) {
+        return Profile::Ascii;
+    }
+    let detected = if !tty {
+        Profile::Ascii
+    } else if windows {
+        Profile::TrueColor
+    } else {
+        let term = get("TERM");
+        match get("COLORTERM").to_lowercase().as_str() {
+            "24bit" | "truecolor" => Profile::TrueColor,
+            "yes" | "true" => Profile::Ansi256,
+            _ => match term.as_str() {
+                "alacritty" | "contour" | "rio" | "wezterm" | "xterm-ghostty" | "xterm-kitty" => {
+                    Profile::TrueColor
+                }
+                "linux" | "xterm" => Profile::Ansi,
+                t if t.contains("256color") => Profile::Ansi256,
+                t if t.contains("color") || t.contains("ansi") => Profile::Ansi,
+                _ => Profile::Ascii,
+            },
+        }
+    };
+    if forced && detected == Profile::Ascii {
+        Profile::Ansi
+    } else {
+        detected
+    }
 }
 
 /// True when styled output carries ANSI escapes.
@@ -268,6 +307,73 @@ mod tests {
         // tests run without a terminal on stdout, so no escapes are added
         assert_eq!(s.render("ab\n\tc\n"), "ab   \n    c\n     ");
         assert_eq!(s.render("one"), "one");
+    }
+
+    fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+        let map: std::collections::HashMap<String, String> = pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        move |k| map.get(k).cloned()
+    }
+
+    #[test]
+    fn color_profile_follows_termenv_rules() {
+        let xterm = [("TERM", "xterm-256color")];
+        assert_eq!(
+            detect_profile(true, false, env_of(&xterm)),
+            Profile::Ansi256
+        );
+        assert_eq!(detect_profile(false, false, env_of(&xterm)), Profile::Ascii);
+        // NO_COLOR with any non-empty value, and CLICOLOR=0, win over the terminal
+        let no_color = [("TERM", "xterm-256color"), ("NO_COLOR", "1")];
+        assert_eq!(
+            detect_profile(true, false, env_of(&no_color)),
+            Profile::Ascii
+        );
+        let empty_no_color = [("TERM", "xterm-256color"), ("NO_COLOR", "")];
+        assert_eq!(
+            detect_profile(true, false, env_of(&empty_no_color)),
+            Profile::Ansi256
+        );
+        let clicolor0 = [("TERM", "xterm-256color"), ("CLICOLOR", "0")];
+        assert_eq!(
+            detect_profile(true, false, env_of(&clicolor0)),
+            Profile::Ascii
+        );
+        // CLICOLOR_FORCE turns colors on for pipes and dumb terminals, but not over NO_COLOR
+        let forced = [("TERM", "dumb"), ("CLICOLOR_FORCE", "1")];
+        assert_eq!(detect_profile(false, false, env_of(&forced)), Profile::Ansi);
+        assert_eq!(detect_profile(true, false, env_of(&forced)), Profile::Ansi);
+        let forced_off = [("TERM", "xterm"), ("CLICOLOR_FORCE", "0")];
+        assert_eq!(
+            detect_profile(false, false, env_of(&forced_off)),
+            Profile::Ascii
+        );
+        let both = [("CLICOLOR_FORCE", "1"), ("NO_COLOR", "1")];
+        assert_eq!(detect_profile(false, false, env_of(&both)), Profile::Ascii);
+        let beats_clicolor0 = [("CLICOLOR_FORCE", "1"), ("CLICOLOR", "0")];
+        assert_eq!(
+            detect_profile(false, false, env_of(&beats_clicolor0)),
+            Profile::Ansi
+        );
+        // unknown or missing TERM: plain text; truecolor hints and Windows: 24-bit
+        assert_eq!(detect_profile(true, false, env_of(&[])), Profile::Ascii);
+        assert_eq!(
+            detect_profile(true, false, env_of(&[("TERM", "vt100")])),
+            Profile::Ascii
+        );
+        assert_eq!(
+            detect_profile(true, false, env_of(&[("TERM", "linux")])),
+            Profile::Ansi
+        );
+        let truecolor = [("TERM", "screen"), ("COLORTERM", "truecolor")];
+        assert_eq!(
+            detect_profile(true, false, env_of(&truecolor)),
+            Profile::TrueColor
+        );
+        assert_eq!(detect_profile(true, true, env_of(&[])), Profile::TrueColor);
+        assert_eq!(detect_profile(false, true, env_of(&[])), Profile::Ascii);
     }
 
     #[test]

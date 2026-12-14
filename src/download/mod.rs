@@ -191,7 +191,41 @@ pub fn sanitize_filename(name: &str) -> String {
     if name == "." || name == ".." || name == "/" {
         return String::new();
     }
+    if cfg!(windows) {
+        return windows_safe_filename(&name);
+    }
     name
+}
+
+/// Makes a name creatable on Windows: characters it forbids become `_`, trailing
+/// dots and spaces (which Windows silently drops) are removed, and device names
+/// such as `CON` or `nul.txt` get a `_` prefix.
+pub fn windows_safe_filename(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    let cleaned = cleaned.trim_end_matches(['.', ' ']).to_string();
+    if cleaned.is_empty() {
+        return String::new();
+    }
+    let stem = cleaned.split('.').next().unwrap_or("").to_ascii_uppercase();
+    let reserved = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.as_bytes()[3].is_ascii_digit()
+            && stem.as_bytes()[3] != b'0');
+    if reserved {
+        format!("_{cleaned}")
+    } else {
+        cleaned
+    }
 }
 
 fn resolve_filename(request_url: &str, resp: &http::Response) -> String {
@@ -295,6 +329,13 @@ mod tests {
             ""
         );
         assert_eq!(sanitize_filename(r"C:\x\evil.exe"), "evil.exe");
+        assert_eq!(windows_safe_filename("a:b*c?.txt"), "a_b_c_.txt");
+        assert_eq!(windows_safe_filename("report. "), "report");
+        assert_eq!(windows_safe_filename("nul.txt"), "_nul.txt");
+        assert_eq!(windows_safe_filename("COM1"), "_COM1");
+        assert_eq!(windows_safe_filename("com0"), "com0");
+        assert_eq!(windows_safe_filename("console.log"), "console.log");
+        assert_eq!(windows_safe_filename("..."), "");
     }
 
     #[test]

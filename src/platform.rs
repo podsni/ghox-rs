@@ -38,6 +38,27 @@ pub fn home_dir() -> String {
     env::var("HOME").unwrap_or_default()
 }
 
+/// Removes the `\\?\` verbatim prefix that `fs::canonicalize` adds on Windows
+/// (`\\?\C:\x` becomes `C:\x`, `\\?\UNC\srv\share` becomes `\\srv\share`).
+/// Other paths are returned unchanged.
+pub fn strip_verbatim(p: &str) -> String {
+    if let Some(rest) = p.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{rest}");
+    }
+    if let Some(rest) = p.strip_prefix(r"\\?\") {
+        let b = rest.as_bytes();
+        if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+            return rest.to_string();
+        }
+    }
+    p.to_string()
+}
+
+/// `filepath.EvalSymlinks`-style resolution that yields an ordinary path on Windows.
+pub fn resolve_symlinks(p: &Path) -> std::io::Result<String> {
+    std::fs::canonicalize(p).map(|c| strip_verbatim(&c.to_string_lossy()))
+}
+
 pub fn ssh_dir() -> String {
     gopath::join2(&home_dir(), ".ssh")
 }
@@ -225,6 +246,31 @@ pub fn is_dir(path: &str) -> bool {
 /// Go's `os.TempDir`.
 pub fn temp_dir() -> String {
     env::temp_dir().to_string_lossy().into_owned()
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn verbatim_prefix_is_stripped() {
+        assert_eq!(
+            strip_verbatim(r"\\?\C:\Users\a\ghox.exe"),
+            r"C:\Users\a\ghox.exe"
+        );
+        assert_eq!(strip_verbatim(r"\\?\UNC\srv\share\x"), r"\\srv\share\x");
+        assert_eq!(strip_verbatim(r"\\?\Volume{1234}\x"), r"\\?\Volume{1234}\x");
+        assert_eq!(strip_verbatim(r"C:\plain"), r"C:\plain");
+        assert_eq!(strip_verbatim("/usr/bin/ghox"), "/usr/bin/ghox");
+    }
+
+    #[test]
+    fn resolved_paths_are_ordinary_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let resolved = resolve_symlinks(dir.path()).unwrap();
+        assert!(!resolved.starts_with(r"\\?\"), "{resolved}");
+        assert!(Path::new(&resolved).is_dir());
+    }
 }
 
 #[cfg(all(test, unix))]

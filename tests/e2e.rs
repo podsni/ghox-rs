@@ -14,9 +14,14 @@ use common::*;
 fn version_and_help() {
     let s = Sandbox::new();
     let out = s.ghox(&["--version"]);
-    assert_eq!((out.code, out.stdout.as_str()), (0, "ghox v0.2.0\n"));
+    assert_eq!(
+        (out.code, out.stdout.as_str()),
+        (0, format!("ghox v{}\n", ghox::VERSION).as_str())
+    );
     let out = s.ghox(&["version"]);
-    assert!(out.stdout.starts_with("ghox v0.2.0\n"));
+    assert!(out
+        .stdout
+        .starts_with(&format!("ghox v{}\n", ghox::VERSION)));
     let out = s.ghox(&["--help"]);
     assert_eq!(out.code, 0);
     assert!(out
@@ -292,6 +297,55 @@ fn ssh_generate_import_and_global_config() {
     assert!(out.stdout.contains("id_work") && out.stdout.contains("evil"));
 }
 
+/// A Windows-edited ~/.ssh/config (CRLF, a non-UTF-8 byte in a comment) must come back
+/// byte for byte apart from the block ghox adds; nothing may turn into "\u{FFFD}" or mixed endings.
+#[test]
+fn ssh_config_keeps_crlf_and_foreign_bytes() {
+    let s = Sandbox::new();
+    s.accounts_fixture();
+    std::fs::write(
+        s.path(".ssh/config"),
+        b"# caf\xe9 notes\r\nHost corp\r\n  HostName corp.example.com\r\n  User me\r\n",
+    )
+    .unwrap();
+    let src = s.path("srckey");
+    std::fs::copy(s.path(".ssh/id_work"), &src).unwrap();
+    let out = s.ghox_stdin(
+        &["ssh", "import", "Personal", src.to_str().unwrap()],
+        "evil\ny\nn\n",
+    );
+    assert_eq!(out.code, 0, "{}", out.all());
+    let bytes = std::fs::read(s.path(".ssh/config")).unwrap();
+    assert!(
+        bytes.starts_with(
+            b"# caf\xe9 notes\r\nHost corp\r\n  HostName corp.example.com\r\n  User me\r\n"
+        ),
+        "{:?}",
+        String::from_utf8_lossy(&bytes)
+    );
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("Host github.com"), "{text}");
+    let lf = bytes.iter().filter(|b| **b == b'\n').count();
+    let crlf = bytes.windows(2).filter(|w| w == b"\r\n").count();
+    assert_eq!(lf, crlf, "every line ending stays CRLF: {text:?}");
+}
+
+/// Piped output is plain; CLICOLOR_FORCE colors it and NO_COLOR wins (as in the Go original).
+#[test]
+fn color_environment_variables_are_honored() {
+    let mut s = Sandbox::new();
+    s.accounts_fixture();
+    let plain = s.ghox(&["list"]);
+    assert_eq!(plain.code, 0, "{}", plain.all());
+    assert!(!plain.stdout.contains('\x1b'), "{:?}", plain.stdout);
+    s.set_env("CLICOLOR_FORCE", "1");
+    let forced = s.ghox(&["list"]);
+    assert!(forced.stdout.contains("\x1b["), "{:?}", forced.stdout);
+    s.set_env("NO_COLOR", "1");
+    let off = s.ghox(&["list"]);
+    assert_eq!(off.stdout, plain.stdout);
+}
+
 // ---- git shortcuts -------------------------------------------------------------
 
 #[test]
@@ -421,7 +475,18 @@ fn dlx_release_against_mock_api() {
 
 // ---- update / rollback ------------------------------------------------------------
 
-#[cfg(unix)]
+/// The release archive for this platform: a .zip on Windows, a .tar.gz elsewhere.
+fn release_archive(name: &str, data: &[u8]) -> Vec<u8> {
+    if cfg!(windows) {
+        use std::io::Write;
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        zip.start_file::<_, ()>(name, Default::default()).unwrap();
+        zip.write_all(data).unwrap();
+        return zip.finish().unwrap().into_inner();
+    }
+    tar_gz(name, data)
+}
+
 fn tar_gz(name: &str, data: &[u8]) -> Vec<u8> {
     let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(
         Vec::new(),
@@ -435,13 +500,11 @@ fn tar_gz(name: &str, data: &[u8]) -> Vec<u8> {
     builder.into_inner().unwrap().finish().unwrap()
 }
 
-#[cfg(unix)]
 fn sha256_hex(data: &[u8]) -> String {
     use sha2::Digest;
     hex::encode(sha2::Sha256::digest(data))
 }
 
-#[cfg(unix)]
 #[test]
 fn update_and_rollback_against_mock_release() {
     let mut s = Sandbox::new();
@@ -449,7 +512,8 @@ fn update_and_rollback_against_mock_release() {
     s.set_env("GHOX_GITHUB_API", &srv.base);
     let bindir = s.path("bin");
     std::fs::create_dir_all(&bindir).unwrap();
-    let installed = bindir.join("ghox");
+    let exe_name = format!("ghox{}", std::env::consts::EXE_SUFFIX);
+    let installed = bindir.join(&exe_name);
     std::fs::copy(BIN, &installed).unwrap();
     let original = std::fs::read(&installed).unwrap();
     let installed_str = installed.to_str().unwrap().to_string();
@@ -458,7 +522,7 @@ fn update_and_rollback_against_mock_release() {
     let mut newer = original.clone();
     newer.extend_from_slice(b"\nNEW-RELEASE-MARKER");
     let asset = ghox::update::platform::get_current_asset_name();
-    let archive = tar_gz("ghox", &newer);
+    let archive = release_archive(&exe_name, &newer);
     let release = |tag: &str| {
         format!(
             r#"{{"tag_name":"{tag}","name":"{tag}","body":"notes","published_at":"2026-12-01T00:00:00Z","assets":[{{"name":"{asset}","size":{},"browser_download_url":"{}"}},{{"name":"checksums.txt","size":10,"browser_download_url":"{}"}}]}}"#,
@@ -469,7 +533,7 @@ fn update_and_rollback_against_mock_release() {
     };
     srv.route(
         "/repos/podsni/ghox/releases/latest",
-        Route::ok(release("v0.2.0")),
+        Route::ok(release(&format!("v{}", ghox::VERSION))),
     );
     srv.route("/dl/archive", Route::ok(archive.clone()));
     srv.route(
@@ -481,8 +545,10 @@ fn update_and_rollback_against_mock_release() {
     let out2 = s.run_bin(&installed_str, &s.repo(), &["update"], "");
     assert_eq!(out.code, 0);
     assert!(
-        out2.stdout
-            .contains("already running the latest version (v0.2.0)"),
+        out2.stdout.contains(&format!(
+            "already running the latest version (v{})",
+            ghox::VERSION
+        )),
         "{}",
         out2.all()
     );
@@ -516,11 +582,21 @@ fn update_and_rollback_against_mock_release() {
     assert_eq!(out.code, 0, "{}", out.all());
     assert!(out.stdout.contains("Successfully updated to v9.9.9!"));
     assert_eq!(std::fs::read(&installed).unwrap(), newer);
+    #[cfg(unix)]
     assert_eq!(mode(&installed) & 0o111, 0o111);
-    assert_eq!(
-        std::fs::read(s.path(".ghox/backup/ghox.backup")).unwrap(),
-        original
-    );
+    // backups live in %APPDATA%\ghox\backup on Windows (APPDATA is .config here), ~/.ghox/backup elsewhere
+    let backup = if cfg!(windows) {
+        s.path(".config/ghox/backup/ghox.exe.backup")
+    } else {
+        s.path(".ghox/backup/ghox.backup")
+    };
+    assert_eq!(std::fs::read(&backup).unwrap(), original);
+    // no staging file is left next to the binary; on Windows the running exe could not be
+    // deleted, so the moved-aside copy goes away on the next start
+    assert!(!bindir.join(format!("{exe_name}.new")).exists());
+    let out = s.run_bin(&installed_str, &s.repo(), &["--version"], "");
+    assert_eq!(out.code, 0, "{}", out.all());
+    assert!(!bindir.join(format!("{exe_name}.old")).exists());
 
     let out = s.run_bin(
         &installed_str,
@@ -572,18 +648,17 @@ fn update_and_rollback_against_mock_release() {
 
 // ---- uninstall ---------------------------------------------------------------------
 
-#[cfg(unix)]
 #[test]
 fn uninstall_dry_run_then_real() {
     let s = Sandbox::new();
-    s.accounts_fixture();
+    s.write(".config/ghox/config.json", r#"{"accounts":[]}"#);
     let bindir = s.path("bin");
     std::fs::create_dir_all(&bindir).unwrap();
-    let installed = bindir.join("ghox");
+    let installed = bindir.join(format!("ghox{}", std::env::consts::EXE_SUFFIX));
     std::fs::copy(BIN, &installed).unwrap();
-    // uninstall resolves symlinks (macOS: /var -> /private/var), so compare that path
-    let resolved = std::fs::canonicalize(&installed).unwrap();
-    let bin = resolved.to_str().unwrap();
+    // uninstall resolves symlinks (macOS: /var -> /private/var, Windows 8.3 names), so compare that path
+    let resolved = ghox::platform::resolve_symlinks(&installed).unwrap();
+    let bin = resolved.as_str();
 
     let out = s.run_bin(bin, &s.repo(), &["uninstall", "--dry-run"], "");
     assert_eq!(out.code, 0, "{}", out.all());
@@ -603,6 +678,8 @@ fn uninstall_dry_run_then_real() {
         "--force alone keeps the config"
     );
 
+    // an emptied install directory is removed on Windows
+    std::fs::create_dir_all(&bindir).unwrap();
     std::fs::copy(BIN, &installed).unwrap();
     let out = s.run_bin(bin, &s.repo(), &["uninstall", "--force", "--purge"], "");
     assert_eq!(out.code, 0, "{}", out.all());
@@ -616,6 +693,8 @@ fn uninstall_dry_run_then_real() {
 fn normalize(s: &Sandbox, text: &str) -> String {
     let home = s.home().to_string_lossy().to_string();
     let re = regex::Regex::new(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ").unwrap();
+    // the port has its own patch version; the Go original it mirrors is v0.2.0
+    let text = text.replace(&format!("v{}", ghox::VERSION), "v0.2.0");
     re.replace_all(&text.replace(&home, "<HOME>"), "<TS>")
         .into_owned()
 }

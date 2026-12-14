@@ -1,0 +1,8 @@
+# Keep LF everywhere: the shell completion scripts are embedded into the binary,
+# scripts/*.sh must run under bash, and test fixtures compare bytes.
+* text=auto eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+*.png binary
+*.zip binary
+*.gz binary

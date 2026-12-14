@@ -18,7 +18,9 @@ page:
 | Platform | Archive |
 | --- | --- |
 | Linux x86_64 | `ghox-linux-amd64.tar.gz` |
+| Linux ARM64 | `ghox-linux-arm64.tar.gz` |
 | Windows x86_64 | `ghox-windows-amd64.zip` |
+| Windows ARM64 | `ghox-windows-arm64.zip` |
 | macOS Apple Silicon | `ghox-darwin-arm64.tar.gz` |
 | macOS Intel | `ghox-darwin-amd64.tar.gz` |
 
@@ -92,12 +94,28 @@ ghox completion bash|zsh|fish|powershell
   `update`, as in Go. The Rust version also uses it for `dlx dir` and
   `dlx release`, so you can point them at a mirror or a test server.
 
+## Platform notes
+
+| | Linux | macOS | Windows |
+| --- | --- | --- | --- |
+| Config | `$XDG_CONFIG_HOME/ghox` or `~/.config/ghox` | same (not `~/Library`, so it matches the Go version) | `%APPDATA%\ghox` |
+| Home | `$HOME` | `$HOME` | `%USERPROFILE%` |
+| SSH keys and config | `~/.ssh`, mode 0600 | same | `%USERPROFILE%\.ssh`; key ACL set with `icacls` |
+| Update backup | `~/.ghox/backup/ghox.backup` | same | `%APPDATA%\ghox\backup\ghox.exe.backup` |
+| Replace running binary | write next to it, then atomic rename | same | move the running exe to `.old`, rename the new one in; `.old` is deleted on the next start |
+| Uninstall | removes the binary | same | renames the running exe, a detached `cmd` deletes it, and the install directory is removed from the user PATH |
+
+`ghox` never edits shell start-up files (`.bashrc`, `.zshrc`, fish config);
+on Linux and macOS put the binary in a directory that is already on `PATH`.
+It honors `NO_COLOR`, `CLICOLOR=0` and `CLICOLOR_FORCE`.
+
 ## Testing
 
 ```bash
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test                                   # unit tests + tests/e2e.rs
+cargo build --release && scripts/smoke.sh target/release/ghox   # smoke test, temporary HOME
 GHOX_GO_BIN=/path/to/go/ghox cargo test      # also the differential tests
 ```
 
@@ -124,12 +142,12 @@ Which Go file maps to which Rust file: [`rust/MAP.md`](rust/MAP.md).
   with crossterm instead of bubbletea. They look and behave the same, but the
   bytes sent to a terminal differ. Output that is not sent to a terminal is
   identical.
-- **Windows:** the Windows-only code (registry PATH cleanup, deferred
-  self-delete and the `.old` binary swap) is written but has not been compiled
-  or run here, because there was no Windows toolchain. After a PATH change, the
-  Go version broadcasts `WM_SETTINGCHANGE` through raw Win32 calls. The Rust
-  version uses `#![forbid(unsafe_code)]`, so it asks PowerShell
-  (`SetEnvironmentVariable`) to send that broadcast instead.
+- **Windows PATH broadcast:** after a PATH change, the Go version broadcasts
+  `WM_SETTINGCHANGE` through raw Win32 calls. The Rust version uses
+  `#![forbid(unsafe_code)]`, so it asks PowerShell (`SetEnvironmentVariable`) to
+  send that broadcast instead.
+- **Unsigned binaries:** the macOS and Windows binaries are not code-signed or
+  notarized. See the macOS note above; Windows SmartScreen may warn on first run.
 - **`ghe` shim:** the Go repo's `ghe` binary only prints "ghe has been renamed
   to ghox". This port does not include it.
 - **Malformed JSON:** for API replies that fail to parse in very rare ways,
